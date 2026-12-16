@@ -318,6 +318,7 @@
 
   var MIME = { png: "image/png", jpeg: "image/jpeg", jpg: "image/jpeg", webp: "image/webp" };
   var EXT = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp" };
+  var LABEL = { "image/png": "PNG", "image/jpeg": "JPEG", "image/webp": "WebP" };
 
   var encSupport = null;
   function canEncode(type) {
@@ -398,7 +399,7 @@
 
   /* ---------- process ---------- */
   function processItem(it) {
-    it.status = "working"; it.err = ""; updateItem(it);
+    it.status = "working"; it.err = ""; it.fallbackNote = ""; updateItem(it);
     var bmp = null;
     return decode(it.file).then(function (b) {
       bmp = b;
@@ -408,7 +409,7 @@
       var t = targetSize(it.w, it.h);
       var type = outTypeFor(it);
       if (!canEncode(type)) {
-        type = it.type === "image/png" ? "image/png" : "image/png";
+        type = "image/png";
         it.fallbackNote = "此浏览器无法编码目标格式，已改用 PNG";
       }
       var cv = document.createElement("canvas");
@@ -541,7 +542,11 @@
     if (it.status === "queued") u.st.textContent = "排队中…";
     else if (it.status === "working") u.st.textContent = "处理中…";
     else if (it.status === "error") { u.st.textContent = it.err; u.st.className = "st err"; }
-    else u.st.textContent = it.fallbackNote || (it.outType === it.type ? "" : "→ " + (EXT[it.outType] || "").toUpperCase());
+    else {
+      var note = it.fallbackNote || (it.outType !== it.type ? "→ " + (LABEL[it.outType] || "") : "");
+      if (!note && it.outType === "image/png" && it.outSize > it.size * 1.02) note = "PNG 无损 · 可试 WebP";
+      u.st.textContent = note;
+    }
 
     if (it.status === "done" && it.outURL) {
       u.img.src = it.outURL;
