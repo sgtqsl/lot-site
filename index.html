@@ -206,7 +206,7 @@
       </div>
     </div>
     <div class="spacer"></div>
-    <button class="ghost" id="themeBtn" title="切换深浅色">🌙 <span id="themeTxt">深色</span></button>
+    <button class="ghost" id="themeBtn" title="切换深浅色"><span id="themeIcon">🌙</span><span id="themeTxt">深色</span></button>
   </header>
 
   <div class="privacy">
@@ -288,7 +288,7 @@
   function applyTheme(t) {
     root.setAttribute("data-theme", t);
     $("#themeTxt").textContent = t === "dark" ? "深色" : "浅色";
-    $("#themeBtn").firstChild.nodeValue = t === "dark" ? "🌙 " : "☀️ ";
+    $("#themeIcon").textContent = t === "dark" ? "🌙" : "☀️";
     try { localStorage.setItem("lot-theme", t); } catch (e) {}
   }
   (function () {
