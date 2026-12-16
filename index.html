@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>lot.gv.uy — Online Toolbox</title>
+<meta name="description" content="A small collection of everyday web tools — JSON formatter, Base64 and URL codecs, timestamp converter, password and UUID generator. Everything runs in your browser.">
+<meta name="theme-color" content="#0b0c0e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111'/%3E%3Cpath d='M10 11h12M10 16h8M10 21h12' stroke='%23fff' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#fafafb; --surface:#ffffff; --surface-2:#f3f4f6;
+    --text:#12131a; --muted:#5f636f; --line:#e5e6ea;
+    --accent:#4a5bd7; --accent-2:#8b5cf6; --accent-soft:rgba(74,91,215,.10);
+    --ok:#0f9d58; --ok-soft:rgba(15,157,88,.10);
+    --bad:#d93025; --bad-soft:rgba(217,48,37,.10);
+    --shadow:0 1px 2px rgba(16,18,24,.05), 0 10px 28px -16px rgba(16,18,24,.22);
+    --radius:16px; --max:1080px;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  }
+  html[data-theme="dark"]{
+    --bg:#0a0b0f; --surface:#12141a; --surface-2:#191c23;
+    --text:#e9eaee; --muted:#9aa0ad; --line:#23262e;
+    --accent:#9aa6ff; --accent-2:#c4a6ff; --accent-soft:rgba(154,166,255,.12);
+    --ok:#4ade80; --ok-soft:rgba(74,222,128,.12);
+    --bad:#ff8a80; --bad-soft:rgba(255,138,128,.12);
+    --shadow:0 1px 2px rgba(0,0,0,.45), 0 14px 34px -18px rgba(0,0,0,.85);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+
+  header{
+    position:sticky;top:0;z-index:20;
+    background:var(--bg);background:color-mix(in srgb, var(--bg) 84%, transparent);
+    backdrop-filter:saturate(140%) blur(12px);border-bottom:1px solid var(--line);
+  }
+  .nav{display:flex;align-items:center;justify-content:space-between;gap:16px;height:64px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:650;letter-spacing:-.01em}
+  .mark{
+    width:28px;height:28px;border-radius:9px;display:grid;place-items:center;
+    background:linear-gradient(140deg,var(--accent),var(--accent-2));color:#fff;font-size:13px;font-weight:700;
+  }
+  .nav nav{display:flex;gap:4px}
+  .nav nav a{padding:8px 12px;border-radius:999px;font-size:14px;color:var(--muted);transition:.18s}
+  .nav nav a:hover{color:var(--text);background:var(--surface-2)}
+  .iconbtn{
+    display:inline-flex;align-items:center;justify-content:center;gap:7px;
+    height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--line);
+    background:var(--surface);color:var(--muted);font:inherit;font-size:13.5px;cursor:pointer;
+    transition:.18s;
+  }
+  .iconbtn:hover{color:var(--text);border-color:color-mix(in srgb, var(--accent) 40%, var(--line))}
+  .iconbtn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+  .hero{padding:56px 0 30px}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);
+    border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 13px;
+  }
+  .live{width:7px;height:7px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.16)}
+  h1{margin:18px 0 12px;font-weight:680;letter-spacing:-.03em;font-size:clamp(30px,5vw,46px);line-height:1.1}
+  .grad{background:linear-gradient(100deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lede{margin:0;max-width:62ch;color:var(--muted)}
+
+  .tools{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:26px 0 40px}
+  .tool{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:20px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:12px;
+  }
+  .tool header{position:static;background:none;border:0;backdrop-filter:none;padding:0}
+  .tool h2{margin:0;font-size:17px;font-weight:640;letter-spacing:-.01em;display:flex;align-items:center;gap:9px}
+  .tool h2 .dotm{
+    width:26px;height:26px;border-radius:8px;display:grid;place-items:center;
+    background:var(--accent-soft);color:var(--accent);flex:0 0 auto;
+  }
+  .tool h2 svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .tool p.hint{margin:0;color:var(--muted);font-size:13.5px}
+
+  textarea,input[type=text],input[type=number]{
+    width:100%;font-family:var(--mono);font-size:13.5px;color:var(--text);
+    background:var(--surface-2);border:1px solid var(--line);border-radius:11px;
+    padding:11px 12px;resize:vertical;outline:none;transition:.16s;
+  }
+  textarea:focus,input:focus{border-color:color-mix(in srgb, var(--accent) 55%, var(--line));box-shadow:0 0 0 3px var(--accent-soft)}
+  textarea{min-height:132px;line-height:1.55;white-space:pre;overflow:auto;tab-size:2}
+  label.row{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--muted);cursor:pointer}
+  .btns{display:flex;flex-wrap:wrap;gap:8px}
+  button.act{
+    font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;
+    padding:9px 14px;border-radius:10px;border:1px solid var(--line);
+    background:var(--surface);color:var(--text);transition:.16s;
+  }
+  button.act:hover{transform:translateY(-1px);border-color:color-mix(in srgb, var(--accent) 45%, var(--line))}
+  button.act.primary{background:var(--text);color:var(--bg);border-color:var(--text)}
+  button.act.small{padding:6px 10px;font-size:12.5px;font-weight:600}
+  .status{
+    font-size:12.5px;font-family:var(--mono);padding:7px 10px;border-radius:9px;
+    background:var(--surface-2);color:var(--muted);min-height:31px;display:flex;align-items:center;gap:7px;
+  }
+  .status.ok{background:var(--ok-soft);color:var(--ok)}
+  .status.bad{background:var(--bad-soft);color:var(--bad)}
+  .status:empty{display:none}
+
+  .out{position:relative}
+  .out .copy{position:absolute;top:8px;right:8px}
+  .mono-out{
+    font-family:var(--mono);font-size:13.5px;background:var(--surface-2);border:1px solid var(--line);
+    border-radius:11px;padding:11px 12px;white-space:pre-wrap;word-break:break-all;min-height:44px;
+    max-height:220px;overflow:auto;line-height:1.55;
+  }
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:13.5px;align-items:baseline}
+  .kv dt{color:var(--muted);white-space:nowrap}
+  .kv dd{margin:0;font-family:var(--mono);word-break:break-all}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .field{display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--muted)}
+  .seg{display:inline-flex;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
+  .seg button{
+    font:inherit;font-size:12.5px;font-weight:600;border:0;background:transparent;color:var(--muted);
+    padding:6px 11px;border-radius:8px;cursor:pointer;transition:.16s;
+  }
+  .seg button[aria-pressed="true"]{background:var(--surface);color:var(--text);box-shadow:var(--shadow)}
+  .charset{display:flex;flex-wrap:wrap;gap:12px}
+  .lenwrap{display:flex;align-items:center;gap:10px}
+  input[type=range]{flex:1;accent-color:var(--accent)}
+  .numout{font-family:var(--mono);font-size:13px;min-width:34px;text-align:right;color:var(--text)}
+  .pw-out{
+    font-family:var(--mono);font-size:15px;letter-spacing:.02em;background:var(--surface-2);
+    border:1px solid var(--line);border-radius:11px;padding:12px;word-break:break-all;min-height:46px;
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+  }
+  .pw-out span{word-break:break-all}
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);opacity:0;pointer-events:none;
+    background:var(--text);color:var(--bg);font-size:13px;font-weight:600;padding:9px 16px;border-radius:999px;
+    transition:.22s;z-index:50;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  footer{border-top:1px solid var(--line);padding:30px 0 48px;color:var(--muted);font-size:13.5px}
+  .foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
+  .foot nav{display:flex;gap:16px}
+  .foot a:hover{color:var(--text)}
+
+  @media (max-width:820px){ .tools{grid-template-columns:1fr} }
+  @media (max-width:620px){
+    .nav nav{display:none}
+    .hero{padding:40px 0 22px}
+    .grid2{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#top"><span class="mark">⎯</span> <span id="brandName">lot.gv.uy</span></a>
+    <nav aria-label="Tools">
+      <a href="#json">JSON</a>
+      <a href="#codec">Codec</a>
+      <a href="#time">Time</a>
+      <a href="#gen">Generator</a>
+    </nav>
+    <button class="iconbtn" id="themeBtn" type="button" title="Switch theme">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg>
+      <span id="themeLabel">Theme</span>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <div class="wrap hero">
+    <span class="eyebrow"><span class="live"></span> Runs entirely in your browser</span>
+    <h1>A tidy box of <span class="grad">everyday tools</span>.</h1>
+    <p class="lede">
+      Format JSON, encode and decode text, convert timestamps, and generate passwords or UUIDs.
+      Nothing is uploaded and nothing is stored — every tool is plain JavaScript on this page,
+      so it keeps working offline.
+    </p>
+  </div>
+
+  <div class="wrap tools">
+
+    <!-- JSON -->
+    <section class="tool" id="json">
+      <h2><span class="dotm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h2M16 4h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-2"/></svg></span>JSON</h2>
+      <p class="hint">Paste JSON, then format, minify, or just check whether it parses.</p>
+      <textarea id="jsonIn" spellcheck="false" placeholder='{"hello":"world","items":[1,2,3]}'></textarea>
+      <div class="btns">
+        <button class="act primary" data-json="format" type="button">Format</button>
+        <button class="act" data-json="minify" type="button">Minify</button>
+        <button class="act" data-json="validate" type="button">Validate</button>
+        <button class="act" data-json="copy" type="button">Copy result</button>
+        <button class="act" data-json="clear" type="button">Clear</button>
+      </div>
+      <div class="status" id="jsonStatus"></div>
+      <div class="out"><pre class="mono-out" id="jsonOut" aria-live="polite"></pre></div>
+    </section>
+
+    <!-- Codec -->
+    <section class="tool" id="codec">
+      <h2><span class="dotm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 8l-4 4 4 4M15 8l4 4-4 4"/></svg></span>Base64 &amp; URL</h2>
+      <p class="hint">UTF-8 safe. Pick a mode, type or paste, then encode or decode.</p>
+      <div class="seg" id="codecMode" role="group" aria-label="Codec mode">
+        <button type="button" data-mode="b64enc" aria-pressed="true">Base64 encode</button>
+        <button type="button" data-mode="b64dec" aria-pressed="false">Base64 decode</button>
+        <button type="button" data-mode="urlenc" aria-pressed="false">URL encode</button>
+        <button type="button" data-mode="urldec" aria-pressed="false">URL decode</button>
+      </div>
+      <textarea id="codecIn" spellcheck="false" placeholder="Type text here…"></textarea>
+      <div class="btns">
+        <button class="act primary" id="codecRun" type="button">Run</button>
+        <button class="act" id="codecSwap" type="button">Use result as input</button>
+        <button class="act" id="codecCopy" type="button">Copy result</button>
+      </div>
+      <div class="status" id="codecStatus"></div>
+      <div class="out"><pre class="mono-out" id="codecOut" aria-live="polite"></pre></div>
+    </section>
+
+    <!-- Time -->
+    <section class="tool" id="time">
+      <h2><span class="dotm"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>Timestamp &amp; date</h2>
+      <p class="hint">Seconds or milliseconds are detected automatically. Dates are read in your local timezone.</p>
+      <div class="kv" style="margin-bottom:4px">
+        <dt>Now (s)</dt><dd id="nowSec">—</dd>
+        <dt>Now (ms)</dt><dd id="nowMs">—</dd>
+      </div>
+      <div class="grid2">
+        <label class="field">Timestamp → date
+          <input id="tsIn" type="text" inputmode="numeric" placeholder="1700000000">
+        </label>
+        <label class="field">Date → timestamp
+          <input id="dtIn" type="text" placeholder="2026-12-13T21:30">
+        </label>
+      </div>
+      <div class="btns">
+        <button class="act primary" id="tsRun" type="button">Convert</button>
+        <button class="act" id="tsNow" type="button">Fill now</button>
+        <button class="act" id="tsCopy" type="button">Copy result</button>
+      </div>
+      <div class="status" id="tsStatus"></div>
+      <div class="out"><pre class="mono-out" id="tsOut" aria-live="polite"></pre></div>
+    </section>
+
+    <!-- Generator -->
+    <section class="tool" id="gen">
+      <h2><span class="dotm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L4.8 8.3l5-.7z"/></svg></span>Password &amp; UUID</h2>
+      <p class="hint">Generated locally with the browser's crypto API. Nothing is sent anywhere.</p>
+      <div class="lenwrap">
+        <span style="font-size:13px;color:var(--muted)">Length</span>
+        <input type="range" id="pwLen" min="6" max="64" value="20" aria-label="Password length">
+        <span class="numout" id="pwLenOut">20</span>
+      </div>
+      <div class="charset">
+        <label class="row"><input type="checkbox" id="csUpper" checked> A-Z</label>
+        <label class="row"><input type="checkbox" id="csLower" checked> a-z</label>
+        <label class="row"><input type="checkbox" id="csDigit" checked> 0-9</label>
+        <label class="row"><input type="checkbox" id="csSymbol" checked> !@#$</label>
+      </div>
+      <div class="pw-out"><span id="pwOut">—</span></div>
+      <div class="btns">
+        <button class="act primary" id="pwGen" type="button">New password</button>
+        <button class="act" id="pwCopy" type="button">Copy</button>
+      </div>
+      <div class="pw-out"><span id="uuidOut">—</span></div>
+      <div class="btns">
+        <button class="act" id="uuidGen" type="button">New UUID v4</button>
+        <button class="act" id="uuidCopy" type="button">Copy</button>
+      </div>
+      <div class="status" id="genStatus"></div>
+    </section>
+
+  </div>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span>© <span id="y">2026</span> <span id="footDomain">lot.gv.uy</span> · static, no tracking</span>
+    <nav aria-label="Footer">
+      <a href="#top">Top</a>
+      <a href="#json">JSON</a>
+      <a href="#codec">Codec</a>
+      <a href="#time">Time</a>
+      <a href="#gen">Generator</a>
+    </nav>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* ---------- theme ---------- */
+  var root = document.documentElement;
+  var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  root.setAttribute("data-theme", prefersDark ? "dark" : "light");
+  $("themeBtn").addEventListener("click", function () {
+    var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+  });
+
+  /* ---------- toast ---------- */
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove("show"); }, 1400);
+  }
+
+  function copyText(text, label) {
+    if (!text) { toast("Nothing to copy"); return; }
+    var done = function () { toast((label || "Copied") + " to clipboard"); };
+    var fallback = function () {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) { toast("Copy failed — select manually"); }
+      document.body.removeChild(ta);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  /* ---------- JSON ---------- */
+  var jsonIn = $("jsonIn"), jsonOut = $("jsonOut"), jsonStatus = $("jsonStatus");
+
+  function setStatus(el, kind, msg) {
+    el.className = "status" + (kind ? " " + kind : "");
+    el.textContent = msg || "";
+  }
+
+  function parseJson() {
+    var raw = jsonIn.value;
+    if (!raw.trim()) { throw new Error("Input is empty"); }
+    return JSON.parse(raw);
+  }
+
+  document.querySelectorAll("[data-json]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var act = btn.getAttribute("data-json");
+      try {
+        if (act === "format") {
+          jsonOut.textContent = JSON.stringify(parseJson(), null, 2);
+          setStatus(jsonStatus, "ok", "Valid JSON · formatted with 2-space indent");
+        } else if (act === "minify") {
+          jsonOut.textContent = JSON.stringify(parseJson());
+          setStatus(jsonStatus, "ok", "Valid JSON · minified");
+        } else if (act === "validate") {
+          var v = parseJson();
+          var count = Array.isArray(v) ? v.length + " items" : (v && typeof v === "object" ? Object.keys(v).length + " keys" : typeof v);
+          setStatus(jsonStatus, "ok", "Valid JSON · " + count);
+          jsonOut.textContent = "";
+        } else if (act === "copy") {
+          copyText(jsonOut.textContent, "Result");
+        } else if (act === "clear") {
+          jsonIn.value = "";
+          jsonOut.textContent = "";
+          setStatus(jsonStatus, "", "");
+        }
+      } catch (e) {
+        setStatus(jsonStatus, "bad", "Invalid JSON · " + e.message);
+        if (act === "format" || act === "minify") { jsonOut.textContent = ""; }
+      }
+    });
+  });
+
+  /* ---------- Codec ---------- */
+  var codecIn = $("codecIn"), codecOut = $("codecOut"), codecStatus = $("codecStatus");
+  var codecMode = "b64enc";
+
+  document.querySelectorAll("#codecMode button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      codecMode = b.getAttribute("data-mode");
+      document.querySelectorAll("#codecMode button").forEach(function (x) {
+        x.setAttribute("aria-pressed", x === b ? "true" : "false");
+      });
+    });
+  });
+
+  function utf8ToBase64(str) {
+    var bytes = new TextEncoder().encode(str);
+    var bin = "";
+    for (var i = 0; i < bytes.length; i++) { bin += String.fromCharCode(bytes[i]); }
+    return btoa(bin);
+  }
+  function base64ToUtf8(b64) {
+    var clean = b64.replace(/[\r\n\t ]+/g, "").replace(/-/g, "+").replace(/_/g, "/");
+    while (clean.length % 4) { clean += "="; }
+    var bin = atob(clean);
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) { bytes[i] = bin.charCodeAt(i); }
+    return new TextDecoder("utf-8", { fatal: false }).decode(bytes);
+  }
+
+  $("codecRun").addEventListener("click", function () {
+    var input = codecIn.value;
+    if (!input) { setStatus(codecStatus, "bad", "Input is empty"); return; }
+    try {
+      var result = "";
+      if (codecMode === "b64enc") result = utf8ToBase64(input);
+      else if (codecMode === "b64dec") result = base64ToUtf8(input);
+      else if (codecMode === "urlenc") result = encodeURIComponent(input);
+      else result = decodeURIComponent(input.replace(/\+/g, " "));
+      codecOut.textContent = result;
+      setStatus(codecStatus, "ok", "Done · " + result.length + " characters");
+    } catch (e) {
+      codecOut.textContent = "";
+      setStatus(codecStatus, "bad", "Cannot decode · " + e.message);
+    }
+  });
+
+  $("codecSwap").addEventListener("click", function () {
+    if (!codecOut.textContent) { toast("Run the tool first"); return; }
+    codecIn.value = codecOut.textContent;
+    codecOut.textContent = "";
+  });
+
+  $("codecCopy").addEventListener("click", function () { copyText(codecOut.textContent, "Result"); });
+
+  /* ---------- Time ---------- */
+  var tsIn = $("tsIn"), dtIn = $("dtIn"), tsOut = $("tsOut"), tsStatus = $("tsStatus");
+
+  function pad(n) { return n < 10 ? "0" + n : "" + n; }
+
+  function tickNow() {
+    var d = new Date();
+    $("nowSec").textContent = Math.floor(d.getTime() / 1000);
+    $("nowMs").textContent = d.getTime();
+  }
+  tickNow();
+  setInterval(tickNow, 1000);
+
+  function fmtLocal(d) {
+    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + " " +
+      pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds());
+  }
+
+  $("tsRun").addEventListener("click", function () {
+    var lines = [];
+    var tsRaw = tsIn.value.trim();
+    var dtRaw = dtIn.value.trim();
+    if (!tsRaw && !dtRaw) { setStatus(tsStatus, "bad", "Enter a timestamp or a date"); return; }
+    try {
+      if (tsRaw) {
+        if (!/^-?\d+(\.\d+)?$/.test(tsRaw)) { throw new Error("Timestamp must be a number"); }
+        var n = Number(tsRaw);
+        var ms = tsRaw.replace("-", "").split(".")[0].length > 10 ? n : n * 1000;
+        var d = new Date(Math.round(ms));
+        if (isNaN(d.getTime())) { throw new Error("Timestamp out of range"); }
+        lines.push("Local     " + fmtLocal(d));
+        lines.push("UTC       " + d.toISOString().replace("T", " ").replace(".000Z", " UTC"));
+        lines.push("Seconds   " + Math.floor(d.getTime() / 1000));
+        lines.push("Millis    " + d.getTime());
+      }
+      if (dtRaw) {
+        var parsed = new Date(dtRaw.replace(" ", "T"));
+        if (isNaN(parsed.getTime())) { throw new Error("Unrecognised date — try 2026-12-13T21:30"); }
+        lines.push("Input     " + dtRaw + (/(Z|[+-]\d{2}:?\d{2})$/.test(dtRaw) ? " (explicit offset)" : " (local time)"));
+        lines.push("Seconds   " + Math.floor(parsed.getTime() / 1000));
+        lines.push("Millis    " + parsed.getTime());
+      }
+      tsOut.textContent = lines.join("\n");
+      setStatus(tsStatus, "ok", "Converted");
+    } catch (e) {
+      tsOut.textContent = "";
+      setStatus(tsStatus, "bad", e.message);
+    }
+  });
+
+  $("tsNow").addEventListener("click", function () {
+    tsIn.value = Math.floor(Date.now() / 1000);
+    var d = new Date();
+    dtIn.value = d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + "T" +
+      pad(d.getHours()) + ":" + pad(d.getMinutes());
+    setStatus(tsStatus, "", "");
+  });
+
+  $("tsCopy").addEventListener("click", function () { copyText(tsOut.textContent, "Result"); });
+
+  /* ---------- Generator ---------- */
+  var SETS = { upper: "ABCDEFGHIJKLMNOPQRSTUVWXYZ", lower: "abcdefghijklmnopqrstuvwxyz", digit: "0123456789", symbol: "!@#$%^&*()-_=+[]{};:,.?/" };
+
+  function randInt(max) {
+    if (window.crypto && crypto.getRandomValues) {
+      var limit = Math.floor(4294967296 / max) * max;
+      var arr = new Uint32Array(1);
+      do { crypto.getRandomValues(arr); } while (arr[0] >= limit);
+      return arr[0] % max;
+    }
+    return Math.floor(Math.random() * max);
+  }
+
+  function generatePassword() {
+    var pool = "";
+    ["csUpper", "csLower", "csDigit", "csSymbol"].forEach(function (id) {
+      if ($(id).checked) { pool += SETS[id === "csUpper" ? "upper" : id === "csLower" ? "lower" : id === "csDigit" ? "digit" : "symbol"]; }
+    });
+    if (!pool) { setStatus($("genStatus"), "bad", "Select at least one character set"); return; }
+    var len = Number($("pwLen").value);
+    var out = "";
+    for (var i = 0; i < len; i++) { out += pool[randInt(pool.length)]; }
+    $("pwOut").textContent = out;
+    setStatus($("genStatus"), "ok", "Password · " + len + " chars · " + pool.length + " possible characters");
+  }
+
+  function uuidv4() {
+    if (window.crypto && crypto.randomUUID) { return crypto.randomUUID(); }
+    var b = new Uint8Array(16);
+    crypto.getRandomValues(b);
+    b[6] = (b[6] & 0x0f) | 0x40;
+    b[8] = (b[8] & 0x3f) | 0x80;
+    var h = [];
+    for (var i = 0; i < 16; i++) { h.push((b[i] + 0x100).toString(16).slice(1)); }
+    return h.slice(0, 4).join("") + "-" + h.slice(4, 6).join("") + "-" + h.slice(6, 8).join("") + "-" +
+      h.slice(8, 10).join("") + "-" + h.slice(10, 16).join("");
+  }
+
+  $("pwLen").addEventListener("input", function () { $("pwLenOut").textContent = $("pwLen").value; });
+  $("pwGen").addEventListener("click", generatePassword);
+  $("pwCopy").addEventListener("click", function () {
+    var t = $("pwOut").textContent;
+    if (t === "—") { toast("Generate a password first"); return; }
+    copyText(t, "Password");
+  });
+  $("uuidGen").addEventListener("click", function () {
+    $("uuidOut").textContent = uuidv4();
+    setStatus($("genStatus"), "ok", "UUID v4 generated");
+  });
+  $("uuidCopy").addEventListener("click", function () {
+    var t = $("uuidOut").textContent;
+    if (t === "—") { toast("Generate a UUID first"); return; }
+    copyText(t, "UUID");
+  });
+
+  /* ---------- init ---------- */
+  generatePassword();
+  $("uuidOut").textContent = uuidv4();
+  $("y").textContent = new Date().getFullYear();
+})();
+</script>
+</body>
+</html>
